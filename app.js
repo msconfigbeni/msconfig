@@ -142,6 +142,84 @@ async function downloadRepoAsset(path) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+function convertQuoteToSale(quoteId, paymentInfo = {}) {
+  const quote = appState.quotes.find((q) => q.id === quoteId);
+  if (!quote) {
+    throw new Error('Cotización no encontrada.');
+  }
+  if (quote.status === 'converted' || quote.convertedSaleId) {
+    throw new Error(`Esta cotización ya fue convertida (${quote.convertedSaleNumber || 'NV'}).`);
+  }
+
+  const saleNumber = formatCorrelative(
+    appState.business.salePrefix || 'NV-',
+    appState.business.nextSaleSeq || 1
+  );
+
+  const items = (quote.items || []).map((line) => ({
+    productId: line.productId,
+    detail: line.detail,
+    brand: line.brand || '',
+    model: line.model || '',
+    color: line.color || '',
+    unit: line.unit || 'UND',
+    qty: Number(line.qty) || 0,
+    unitPrice: Number(line.unitPrice) || 0,
+    subtotal: (Number(line.qty) || 0) * (Number(line.unitPrice) || 0),
+    availability: line.availability || 'in_stock',
+    deliveryStatus: line.availability === 'on_order' ? (line.deliveryStatus || 'pending') : 'delivered'
+  }));
+
+  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+  const paymentMethod = paymentInfo.paymentMethod || 'qr'; // 'qr' | 'transfer' | 'cash' | 'credit'
+  const isCredit = paymentMethod === 'credit';
+
+  const sale = {
+    id: `sale_${Date.now()}`,
+    number: saleNumber,
+    sourceQuoteId: quote.id,
+    sourceQuoteNumber: quote.number,
+    date: new Date().toISOString(),
+    clientName: quote.clientName || '',
+    clientNit: quote.clientNit || '',
+    clientPhone: quote.clientPhone || '',
+    items,
+    total,
+    paymentMethod,
+    paymentRef: paymentInfo.paymentRef || '',
+    status: isCredit ? 'pending_credit' : 'paid',
+    balanceDue: isCredit ? total : 0,
+    cancelled: false
+  };
+
+  // Descontar stock solo de lo que está en stock (o según tu regla de inventario)
+  const stockLines = items.filter((item) => item.availability !== 'on_order');
+  applySaleStock(stockLines, false);
+
+  appState.sales.unshift(sale);
+  appState.business.nextSaleSeq = (Number(appState.business.nextSaleSeq) || 1) + 1;
+
+  quote.status = 'converted';
+  quote.convertedSaleId = sale.id;
+  quote.convertedSaleNumber = sale.number;
+
+  if (!isCredit && Array.isArray(appState.cashMovements)) {
+    appState.cashMovements.unshift({
+      id: `mov_${Date.now()}`,
+      saleId: sale.id,
+      number: sale.number,
+      date: sale.date,
+      type: 'income',
+      method: paymentMethod, // separado para reportes de QR y transferencia
+      amount: total,
+      reference: sale.paymentRef
+    });
+  }
+
+  saveData({ syncCloud: true });
+  document.dispatchEvent(new CustomEvent('msconfig:state-updated', { detail: { sale } }));
+  return sale;
+}
 
 function bindEvents() {
   document.addEventListener('click', async (e) => {
@@ -170,7 +248,23 @@ function bindEvents() {
 
 document.addEventListener('DOMContentLoaded', () => {
   loadData();
-  bindEvents();
+  bindEvents(document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-convert-quote]');
+  if (!btn) return;
+
+  const quoteId = btn.getAttribute('data-convert-quote');
+  const paymentMethod =
+    document.querySelector('#salePaymentMethod')?.value || 'qr';
+  const paymentRef =
+    document.querySelector('#salePaymentRef')?.value?.trim() || '';
+
+  try {
+    const sale = convertQuoteToSale(quoteId, { paymentMethod, paymentRef });
+    alert(`Cotización convertida a ${sale.number}`);
+  } catch (err) {
+    alert(err.message);
+  }
+}););
 
   if (typeof window.msconfigCloudSubscribe === 'function') {
     window.msconfigCloudSubscribe((remoteState) => {
