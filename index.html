@@ -679,11 +679,92 @@
             background-color: #f1f5f9;
         }
         /* Estilos optimizados para Impresión / PDF Media Carta Vertical alineada arriba a la izquierda */
-        @media print {
-            @page {
-                size: 5.5in 8.5in portrait;
-                margin: 3mm 4mm 4mm 3mm;
-            }
+        .pdf-sheet-portrait {
+    width: 100%;
+    max-width: 794px; /* Proporción vertical A4/Carta limpia en pantalla */
+    margin: 0 auto;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+    box-sizing: border-box;
+}
+
+.pdf-sheet-portrait table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.pdf-sheet-portrait th,
+.pdf-sheet-portrait td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 6px;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+@media print {
+    @page {
+        size: portrait; /* Fuerza vertical en Chrome / Edge / Print to PDF */
+        margin: 10mm 9mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Evita que el modal o contenedores corten columnas en horizontal */
+    .no-print,
+    header,
+    footer,
+    #main-tabs {
+        display: none !important;
+    }
+
+    #pdf-preview-modal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    #pdf-preview-modal > div,
+    #pdf-preview-modal .overflow-y-auto,
+    #pdf-preview-sheet,
+    .overflow-x-auto,
+    [class*="overflow"] {
+        max-width: 100% !important;
+        max-height: none !important;
+        width: 100% !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .pdf-sheet-portrait {
+        max-width: 100% !important;
+        font-size: 9.2px !important;
+    }
+
+    .pdf-sheet-portrait th,
+    .pdf-sheet-portrait td {
+        padding: 3.5px 4px !important;
+        font-size: 8.3px !important;
+    }
+}
             html, body {
                 background-color: #ffffff !important;
                 margin: 0 !important;
