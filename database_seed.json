@@ -1,0 +1,85 @@
+{
+  "app": "MSCONFIG",
+  "config": {
+    "name": "MSCONFIG",
+    "nit": "7648278014",
+    "phone": "+591 77463893",
+    "email": "msconfigbeni@gmail.com",
+    "address": "Zona Sitraluz, Calle #3 S/N, Trinidad - Beni",
+    "social": "fb.com/msconfigbeni | msconfigbeni",
+    "nextNumber": 1,
+    "nextServiceNumber": 1,
+    "nextSaleNumber": 1,
+    "logo": null
+  },
+  "products": [
+    {
+      "id": "p1",
+      "code": "TEC-001",
+      "name": "Router Wi-Fi 6 Doble Banda AX1800",
+      "brand": "TP-Link",
+      "model": "Archer AX23",
+      "color": "Negro",
+      "unit": "Pza",
+      "price": 490,
+      "stock": 8,
+      "availability": "En Stock",
+      "deliveryStatus": "N/A"
+    },
+    {
+      "id": "p2",
+      "code": "CCTV-002",
+      "name": "Cámara de Seguridad Bullet 2MP Full HD",
+      "brand": "Hikvision",
+      "model": "DS-2CE16D0T-EXIF",
+      "color": "Blanco",
+      "unit": "Pza",
+      "price": 215,
+      "stock": 15,
+      "availability": "En Stock",
+      "deliveryStatus": "N/A"
+    },
+    {
+      "id": "p3",
+      "code": "RED-003",
+      "name": "Cable UTP Cat 6 Exterior 100% Cobre",
+      "brand": "Dahua",
+      "model": "PFM920I-6UN-C",
+      "color": "Negro",
+      "unit": "Metro",
+      "price": 6.5,
+      "stock": 300,
+      "availability": "En Stock",
+      "deliveryStatus": "N/A"
+    },
+    {
+      "id": "p4",
+      "code": "LAP-004",
+      "name": "Laptop Core i5 12va Gen 16GB RAM 512GB SSD",
+      "brand": "Lenovo",
+      "model": "IdeaPad Slim 3",
+      "color": "Gris Ártico",
+      "unit": "Pza",
+      "price": 4850,
+      "stock": 0,
+      "availability": "A Pedido",
+      "deliveryStatus": "NO ENTREGADO"
+    },
+    {
+      "id": "p5",
+      "code": "ENE-005",
+      "name": "Estabilizador de Voltaje 1200VA 6 Tomas",
+      "brand": "Forza",
+      "model": "FVR-1222",
+      "color": "Negro",
+      "unit": "Pza",
+      "price": 260,
+      "stock": 0,
+      "availability": "A Pedido",
+      "deliveryStatus": "ENTREGADO"
+    }
+  ],
+  "quotesHistory": [],
+  "salesHistory": [],
+  "clientsDirectory": []
+}
